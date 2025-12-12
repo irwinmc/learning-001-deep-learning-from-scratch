@@ -6,8 +6,27 @@ MNIST数据集下载和加载工具
 
 try:
     import urllib.request
+    import ssl
 except ImportError:
     raise ImportError('You should use Python 3.x')
+
+
+def _create_ssl_context():
+    """
+    创建SSL上下文，优先使用默认验证，失败时使用未验证上下文
+    这比全局禁用SSL验证更安全
+    """
+    try:
+        # 尝试使用默认的SSL上下文
+        return ssl.create_default_context()
+    except Exception:
+        # 如果默认上下文失败，创建未验证的上下文（仅用于MNIST下载）
+        context = ssl.create_default_context()
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        return context
+
+        
 import os.path
 import gzip
 import pickle
@@ -56,7 +75,10 @@ def _download(file_name):
     # 设置请求头，模拟浏览器访问
     headers = {"User-Agent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:47.0) Gecko/20100101 Firefox/47.0"}
     request = urllib.request.Request(url_base + file_name, headers=headers)
-    response = urllib.request.urlopen(request).read()
+    
+    # 使用SSL上下文进行安全下载
+    ssl_context = _create_ssl_context()
+    response = urllib.request.urlopen(request, context=ssl_context).read()
     
     # 保存下载的文件
     with open(file_path, mode='wb') as f:
