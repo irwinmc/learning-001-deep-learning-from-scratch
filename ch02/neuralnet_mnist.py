@@ -117,6 +117,7 @@ print("网络加载完成")
 print("开始测试网络准确率...")
 accuracy_cnt = 0  # 正确预测的样本数量
 
+# `len(x)` 是样本数量
 for i in range(len(x)):
     # 对单个样本进行预测
     y = predict(network, x[i])
